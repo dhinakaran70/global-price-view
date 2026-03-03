@@ -7,10 +7,17 @@ import { SITE_URL } from '@/lib/constants';
 import { BreadcrumbJsonLd, BlogJsonLd } from '@/components/JsonLd';
 
 export async function generateStaticParams() {
-  await dbConnect();
-  const posts = await Blog.find({}).select('slug').lean();
-  return posts.map((p) => ({ slug: p.slug }));
+  try {
+    await dbConnect();
+    const posts = await Blog.find({}).select('slug').lean();
+    return posts.map((p) => ({ slug: p.slug }));
+  } catch {
+    return [];
+  }
 }
+
+export const dynamicParams = true;
+export const revalidate = 21600;
 
 export async function generateMetadata({
   params,
